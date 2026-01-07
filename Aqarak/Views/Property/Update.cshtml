@@ -1,0 +1,129 @@
+﻿@model PropertyUpdateViewModel
+
+<div class="container my-5" style="direction:rtl">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h4 class="mb-0">تعديل العقار</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="SaveUpdate" asp-controller="Property" method="post" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label fw-semibold">اسم العقار</label>
+                            <input asp-for="Name" class="form-control form-control-lg" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold">الوصف</label>
+                            <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Price" class="form-label fw-semibold">السعر (ج.م/شهر)</label>
+                                <input asp-for="Price" type="number" class="form-control" />
+                                <span asp-validation-for="Price" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Insurance" class="form-label fw-semibold">التأمين (ج.م)</label>
+                                <input asp-for="Insurance" type="number" class="form-control" />
+                                <span asp-validation-for="Insurance" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CategoryId" class="form-label fw-semibold">الفئة</label>
+                                <select asp-for="CategoryId" class="form-select">
+                                    <option value="">اختر الفئة</option>
+                                    @foreach (var c in Model.Categories)
+                                    {
+                                        <option value="@c.Id" selected="@(c.Id == Model.CategoryId)">@c.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CategoryId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="GovernorateId" class="form-label fw-semibold">المحافظة</label>
+                                <select asp-for="GovernorateId" class="form-select">
+                                    <option value="">اختر المحافظة</option>
+                                    @foreach (var g in Model.Governorates)
+                                    {
+                                        <option value="@g.Id" selected="@(g.Id == Model.GovernorateId)">@g.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="GovernorateId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="OwnerPhone" class="form-label fw-semibold">رقم هاتف المالك</label>
+                            <input asp-for="OwnerPhone" class="form-control" />
+                            <span asp-validation-for="OwnerPhone" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">الصور الحالية</label>
+                            <div class="d-flex flex-wrap gap-3 mt-2">
+                                @for (int i = 0; i < Model.ExistingImages.Count; i++)
+                                {
+                                    <div class="card" style="width:120px;">
+                                        <img src="@Model.ExistingImages[i].ImageUrl" class="card-img-top" style="height:100px;object-fit:cover;" />
+                                        <div class="card-body p-2 text-center">
+                                            <div class="form-check">
+                                                <input type="checkbox" name="ImagesToDelete" value="@Model.ExistingImages[i].Id" class="form-check-input" id="imgCheck@i" />
+                                                <label class="form-check-label small" for="imgCheck@i">حذف</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Images" class="form-label fw-semibold">إضافة صور جديدة</label>
+                            <input type="file" name="Images" multiple accept="image/*" class="form-control" onchange="previewImages(this)" />
+                            <small class="text-muted">يمكنك رفع أكثر من صورة</small>
+                        </div>
+
+                        <div id="imagePreview" class="row g-3 mt-3"></div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-success flex-grow-1">حفظ التعديلات</button>
+                            <a asp-action="MyProperty" class="btn btn-secondary flex-grow-1">إلغاء</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+        <script>
+        function previewImages(input) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            if (input.files) {
+                Array.from(input.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        const col = document.createElement('div');
+                        col.className = 'col-3';
+                        col.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded shadow-sm" style="height:100px; object-fit:cover;">`;
+                        preview.appendChild(col);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+    </script>
+}

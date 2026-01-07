@@ -1,0 +1,192 @@
+﻿@model Aqarak.ViewModel.PropertyFilterViewModel
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<section class="hero-section text-white d-flex flex-column align-items-center py-5">
+
+    <div class="text-center mb-4">
+        <h1 class="mb-0">البحث عن عقارك يبدأ هنا</h1>
+    </div>
+
+    <div class="card shadow-sm border-0 w-100 px-3 px-md-0" style="max-width: 900px;">
+        <div class="card-body">
+            <form method="get" asp-action="Index" class="row g-3">
+
+                <div class="col-12 col-sm-6 col-md-3">
+                    <select asp-for="GovernorateId" class="form-select">
+                        <option value="">اختر المحافظة</option>
+                        @foreach (var g in Model.Governorates)
+                        {
+                            <option value="@g.Id">@g.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-3">
+                    <select asp-for="CategoryId" class="form-select">
+                        <option value="">اختر النوع</option>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <input asp-for="MinPrice" class="form-control" placeholder="أقل سعر" />
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <input asp-for="MaxPrice" class="form-control" placeholder="أعلى سعر" />
+                </div>
+
+                <div class="col-12 col-md-2 d-flex align-items-end">
+                    <button class="btn custom-search-btn w-100">
+                        <i class="bi bi-search"></i> بحث
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</section>
+
+
+<section id="properties-section" class="container mt-5">
+
+    @if (!Model.Properties.Any())
+    {
+        <div class="alert alert-warning text-center">
+            لا توجد عقارات مطابقة لنتائج البحث
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var property in Model.Properties)
+            {
+                var isFavorite = Model.FavoritePropertyIds.Contains(property.Id);
+
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card property-card rounded-4 overflow-hidden border-0 position-relative"
+                         style="cursor:pointer;"
+                         onclick="location.href='@Url.Action("Details", "Property", new { id = property.Id })'">
+
+                        <div class="position-relative">
+
+                            <div id="carousel-@property.Id"
+                                 class="carousel slide"
+                                 data-bs-ride="carousel">
+
+                                <div class="carousel-inner">
+                                    @if (property.Images != null && property.Images.Any())
+                                    {
+                                        var first = true;
+                                        foreach (var img in property.Images)
+                                        {
+                                            <div class="carousel-item @(first ? "active" : "")">
+                                                <div class="property-image"
+                                                     style="background-image:url('@img.ImageUrl')">
+                                                </div>
+                                            </div>
+                                            first = false;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="carousel-item active">
+                                            <div class="property-image"
+                                                 style="background-image:url('/images/default-property.jpg')">
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <button class="carousel-control-prev" type="button"
+                                        data-bs-target="#carousel-@property.Id"
+                                        data-bs-slide="prev"
+                                        onclick="event.stopPropagation();">
+                                    <span class="carousel-control-prev-icon"></span>
+                                </button>
+
+                                <button class="carousel-control-next" type="button"
+                                        data-bs-target="#carousel-@property.Id"
+                                        data-bs-slide="next"
+                                        onclick="event.stopPropagation();">
+                                    <span class="carousel-control-next-icon"></span>
+                                </button>
+                            </div>
+
+                            <div class="image-overlay d-flex justify-content-between align-items-end p-3">
+                                <span class="badge bg-success">@property.Category?.Name</span>
+                                <span class="badge bg-primary">@property.Governorate?.Name</span>
+                            </div>
+
+                            <button type="button"
+                                    class="favorite-btn @(isFavorite ? "active" : "")"
+                                    data-property-id="@property.Id"
+                                    onclick="event.stopPropagation();">
+                                <i class="@(isFavorite ? "fa-solid text-danger" : "fa-regular") fa-heart"></i>
+                            </button>
+
+                        </div>
+
+                        <div class="card-footer bg-white d-flex justify-content-between align-items-center mt-2">
+                            <span class="property-price">@property.Price.ToString("N0") ج.م/شهر</span>
+                            <h6 class="mb-0 property-title-one-line">@property.Name</h6>
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+
+
+    }
+
+</section>
+
+
+
+@section Scripts {
+    <script>
+        document.querySelectorAll(".favorite-btn").forEach(btn => {
+            btn.addEventListener("click", function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const propertyId = this.dataset.propertyId;
+                const icon = this.querySelector("i");
+
+                fetch("/Favorite/Add", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ propertyId: propertyId })
+                })
+                .then(res => res.json())
+                .then(data => {
+
+                    if (data.needLogin) {
+                        window.location.href = "/Account/Login";
+                        return;
+                    }
+
+                    if (data.success) {
+                        if (data.isFavorite) {
+                            icon.classList.remove("fa-regular");
+                            icon.classList.add("fa-solid", "text-danger");
+                        } else {
+                            icon.classList.remove("fa-solid", "text-danger");
+                            icon.classList.add("fa-regular");
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

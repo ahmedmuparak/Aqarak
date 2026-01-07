@@ -1,0 +1,44 @@
+﻿@model Aqarak.ViewModel.LogInUserViewModel
+
+<div class="d-flex justify-content-center align-items-center min-vh-100 " dir="rtl">
+    <div class="card shadow-lg p-4 rounded-4" style="width: 400px; background-color: rgba(255,255,255,0.95);">
+        <h3 class="text-center mb-4 fw-bold">تسجيل الدخول</h3>
+
+        <form asp-action="LogIn" method="post">
+
+
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <input asp-for="Email" class="form-control form-control-lg rounded-3 text-end" placeholder="أدخل البريد الإلكتروني" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label fw-semibold"></label>
+                <input asp-for="Password" type="password" class="form-control form-control-lg rounded-3 text-end" placeholder="أدخل كلمة المرور" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3 d-flex justify-content-end align-items-center" style="gap: 0.5rem;margin-left:250px;">
+                <input asp-for="RememberMe" class="form-check-input" id="rememberMeCheck" />
+                <label asp-for="RememberMe" class="form-check-label" for="rememberMeCheck">حفظ البيانات</label>
+            </div>
+
+
+
+
+            <button type="submit" class="btn btn-primary w-100 btn-lg rounded-3">
+                دخول
+            </button>
+
+            <div class="text-center mt-3">
+                <a asp-action="Register" class="text-decoration-none">ليس لديك حساب؟ إنشاء حساب</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

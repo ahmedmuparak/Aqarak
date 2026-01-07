@@ -1,0 +1,91 @@
+﻿@model IEnumerable<Aqarak.Models.Property>
+
+<h2 class="text-center mt-4">الإعلانات المفضّلة</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        لا توجد إعلانات مفضلة حتى الآن
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var property in Model)
+        {
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card property-card rounded-4 overflow-hidden border-0 position-relative"
+                     style="cursor:pointer;"
+                     onclick="location.href='@Url.Action("Details", "Property", new { id = property.Id })'">
+
+                    <div class="position-relative">
+
+                        <div id="carousel-@property.Id" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                @if (property.Images != null && property.Images.Any())
+                                {
+                                    var first = true;
+                                    foreach (var img in property.Images)
+                                    {
+                                        <div class="carousel-item @(first ? "active" : "")">
+                                            <div class="property-image"
+                                                 style="background-image:url('@img.ImageUrl')">
+                                            </div>
+                                        </div>
+                                        first = false;
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="carousel-item active">
+                                        <div class="property-image"
+                                             style="background-image:url('/images/default-property.jpg')">
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <button class="carousel-control-prev" type="button"
+                                    data-bs-target="#carousel-@property.Id"
+                                    data-bs-slide="prev"
+                                    onclick="event.stopPropagation();">
+                                <span class="carousel-control-prev-icon"></span>
+                            </button>
+
+                            <button class="carousel-control-next" type="button"
+                                    data-bs-target="#carousel-@property.Id"
+                                    data-bs-slide="next"
+                                    onclick="event.stopPropagation();">
+                                <span class="carousel-control-next-icon"></span>
+                            </button>
+                        </div>
+
+                        <form asp-controller="Favorite" asp-action="Remove" method="post"
+                              class="position-absolute top-0 end-0 m-2"
+                              style="z-index:10;">
+                            <input type="hidden" name="propertyId" value="@property.Id" />
+                            <button type="submit" class="btn btn-danger btn-sm rounded-circle p-2 shadow-sm"
+                                    title="إزالة من المفضلة">
+                                <i class="fa-solid fa-heart "></i>
+                            </button>
+                        </form>
+
+                        <div class="image-overlay d-flex justify-content-between align-items-end p-3">
+                            <span class="badge bg-success">@property.Category?.Name</span>
+                            <span class="badge bg-primary">@property.Governorate?.Name</span>
+                        </div>
+                    </div>
+
+
+                    <div class="card-footer bg-white d-flex justify-content-between align-items-center mt-2">
+                        <h6 class="mb-0 text-truncate">@property.Name</h6>
+                        <span class="property-price">@property.Price.ToString("N0") ج.م</span>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+}
+
+

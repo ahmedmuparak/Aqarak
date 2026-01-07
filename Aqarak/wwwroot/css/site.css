@@ -1,0 +1,220 @@
+* {
+    font-family: 'Chakra petch', sans-serif;
+}
+html {
+    font-size: 14px;
+}
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+html {
+    position: relative;
+    min-height: 100%;
+}
+body {
+    margin-bottom: 60px;
+    background-color: #a9d8ef;
+}
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+.custom-navbar {
+    background: linear-gradient(90deg, #0b3c5d, #0a2a43);
+    padding: 12px 0;
+}
+.navbar-logo {
+    height: 42px;
+}
+.brand-text {
+    font-size: 1.4rem;
+    color: #4CAF50;
+    letter-spacing: 1px;
+}
+.navbar-nav .nav-link {
+    color: #ffffffcc;
+    font-weight: 500;
+    transition: 0.3s;
+}
+.btn-outline-light {
+    border-radius: 20px;
+}
+.btn-success {
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+.hero-section {
+    height: calc(100vh - 50px);
+    margin-top: 50px;
+    background-image: url('/images/real-estate-rental.jpg');
+    background-size: cover;
+    background-position: center;
+    border-radius: 25px; 
+    overflow: hidden;
+    padding-top:100px;
+}
+.hero-section h1 {
+    color: #003060;
+    font-size: 2rem;
+    font-weight: bold;
+}
+.hero-section .card {
+    background: rgba(255, 255, 255, 0.65); 
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    margin-top: 250px;
+}
+.hero-section .card-header {
+    background: transparent;
+    border-bottom: none;
+    padding-top: 25px;
+}
+.hero-section .card-body {
+    padding: 30px;
+}
+.hero-section .form-control,
+.hero-section .form-select {
+    border-radius: 12px;
+    height: 45px;
+}
+.hero-section button {
+    border-radius: 12px;
+    height: 45px;
+    font-weight: bold;
+}
+.custom-search-btn {
+    background-color: #003060; 
+    color: #fff;
+    border: none;
+}
+.custom-search-btn:hover {
+    background-color: #001860;
+    color: #fff;
+}
+.property-price {
+    color: #003060;
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+}
+.property-card {
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: #fff;
+}
+.property-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 50px rgba(0,0,0,0.25);
+}
+.property-image {
+    height: 280px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+.image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient( to top, rgba(0,0,0,0.65), rgba(0,0,0,0) );
+}
+.property-title-one-line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    direction: rtl;
+    text-align: right;
+}
+
+
+.image-overlay .badge {
+    padding: 0.4em 0.9em;
+    font-weight: 500;
+    font-size: 0.85rem;
+    border-radius: 0.6rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+.property-card .btn {
+    transition: all 0.25s ease;
+}
+.property-card .btn:hover {
+    transform: scale(1.08);
+}
+.favorite-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 20;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    padding: 6px;
+}
+.favorite-btn:hover {
+    transform: scale(1.1);
+}
+.favorite-btn.active {
+    animation: pop .3s ease;
+}
+@keyframes pop {
+    0% {transform: scale(1);}
+    50% {transform: scale(1.3);}
+    100% {transform: scale(1);}
+}
+.property-card .btn-danger {
+    background-color: transparent; 
+    border: none; 
+    box-shadow: none; 
+    transition: transform 0.2s ease-in-out;
+}
+.property-card .btn-danger:hover {
+    transform: scale(1.1);
+}
+.property-card .btn-danger i {
+    color: red; 
+    font-size: 1rem;
+}
+.form-control:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(13,110,253,.15);
+}
+
+.card {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.save-btn {
+    background-color: #003060; 
+    color: #fff; 
+    border: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.save-btn:hover {
+    background-color: #00264d; 
+    color: #fff;
+    box-shadow: 0 6px 15px rgba(0, 48, 96, 0.4);
+    transform: translateY(-2px);
+}

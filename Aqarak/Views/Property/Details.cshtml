@@ -1,0 +1,137 @@
+﻿@model Aqarak.Models.Property
+
+@{
+    ViewData["Title"] = "تفاصيل الإعلان";
+}
+
+<div class="container my-5" style="direction:rtl">
+
+    <h2 class="text-center fw-bold mb-4">@Model.Name</h2>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div id="propertyCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+
+                @if (Model.Images != null && Model.Images.Any())
+                {
+
+                    var first = true;
+                    foreach (var img in Model.Images)
+                    {
+                        <div class="carousel-item @(first ? "active" : "")">
+                            <img src="@img.ImageUrl"
+                                 class="d-block w-100 rounded"
+                                 style="height:520px; object-fit:cover;" />
+                        </div>
+                        first = false;
+                    }
+                }
+                else
+                {
+                    <div class="carousel-item active">
+                        <img src="/images/no-image.png"
+                             class="d-block w-100"
+                             style="height:420px; object-fit:cover;" />
+                    </div>
+                }
+
+            </div>
+
+            <button class="carousel-control-prev" type="button" data-bs-target="#propertyCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+
+            <button class="carousel-control-next" type="button" data-bs-target="#propertyCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge bg-primary fs-6">@Model.Category?.Name</span>
+                <span class="badge bg-success fs-6">@Model.Governorate?.Name</span>
+            </div>
+
+            <h3 class="text-danger fw-bold mb-3">
+                @Model.Price.ToString("N0") ج.م/شهر
+            </h3>
+
+            <p  style="font-size:25px">@Model.Description</p>
+
+            <hr />
+
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <strong>التأمين</strong>
+                    <p>@Model.Insurance ج.م</p>
+                </div>
+                <div class="col-md-4">
+                    <strong>تاريخ النشر</strong>
+                    <p>@Model.CreatedAt.ToString("dd/MM/yyyy")</p>
+                </div>
+                <div class="col-md-4">
+                    <strong>الحالة</strong>
+                    <p>متاح</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-light fw-bold">
+            بيانات المالك
+        </div>
+        <div class="card-body">
+            <p><strong>الاسم:</strong> @Model.OwnerName</p>
+            <p><strong>رقم الهاتف:</strong> @Model.OwnerPhone</p>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+        <div class="d-flex gap-2">
+
+            @if (User.Identity.IsAuthenticated &&
+                Model.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+            {
+                <a asp-action="Update" asp-route-id="@Model.Id"
+                   class="btn btn-warning">
+                    <i class="fa-solid fa-pen"></i> تعديل
+                </a>
+
+                            <button type="button" class="btn btn-danger flex-grow-1" data-bs-toggle="modal" data-bs-target="#deleteModal@property.Id">
+                                حذف
+                            </button>
+
+                <div class="modal fade" id="deleteModal@property.Id" tabindex="-1" aria-labelledby="deleteModalLabel@property.Id" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="deleteModalLabel@property.Id">تأكيد الحذف</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                            </div>
+                            <div class="modal-body">
+                                هل أنت متأكد أنك تريد حذف هذا العقار؟ لن يمكن التراجع عن هذا الإجراء.
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                
+                                <form asp-action="Delete" method="post" class="m-0">
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-danger">حذف</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            }
+
+
+        </div>
+    </div>
+</div>

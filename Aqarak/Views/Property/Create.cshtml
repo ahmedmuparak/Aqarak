@@ -1,0 +1,149 @@
+﻿@model PropertyViewModel
+
+<div class="container my-5" style="direction:rtl">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h4 class="mb-0">إضافة إعلان جديد</h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form asp-action="SaveCreate"
+                          asp-controller="Property"
+                          method="post"
+                          enctype="multipart/form-data">
+
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label fw-semibold">اسم العقار</label>
+                            <input asp-for="Name" class="form-control form-control-lg" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold">الوصف</label>
+                            <textarea asp-for="Description"
+                                      rows="4"
+                                      class="form-control"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Price" class="form-label fw-semibold">السعر (ج.م/شهر)</label>
+                                <input asp-for="Price" type="number" class="form-control" />
+                                <span asp-validation-for="Price" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Insurance" class="form-label fw-semibold">التأمين (ج.م)</label>
+                                <input asp-for="Insurance" type="number" class="form-control" />
+                                <span asp-validation-for="Insurance" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CategoryId" class="form-label fw-semibold">الفئة</label>
+                                <select asp-for="CategoryId" class="form-select">
+                                    <option value="">اختر الفئة</option>
+                                    @foreach (var category in Model.categorieList)
+                                    {
+                                        <option value="@category.Id">@category.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CategoryId" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="GovernorateId" class="form-label fw-semibold">المحافظة</label>
+                                <select asp-for="GovernorateId" class="form-select">
+                                    <option value="">اختر المحافظة</option>
+                                    @foreach (var governorate in Model.governorateList)
+                                    {
+                                        <option value="@governorate.Id">@governorate.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="GovernorateId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="OwnerPhone" class="form-label fw-semibold">رقم هاتف المالك</label>
+                            <input asp-for="OwnerPhone" class="form-control" />
+                            <span asp-validation-for="OwnerPhone" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Images" class="form-label fw-semibold">صور العقار</label>
+                            <input asp-for="Images"
+                                   type="file"
+                                   multiple
+                                   accept="image/*"
+                                   class="form-control"
+                                   onchange="previewImages(this)" />
+                            <small class="text-muted">يمكنك رفع أكثر من صورة</small>
+                            <span asp-validation-for="Images" class="text-danger"></span>
+                        </div>
+
+                        <div id="imagePreview" class="row g-3 mt-3"></div>
+
+
+                        <button type="submit"
+                                class="btn px-5 mt-4 save-btn">
+                            حفظ الإعلان
+                        </button>
+
+                        
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        function previewImages(input) {
+            const preview = document.getElementById("imagePreview");
+            preview.innerHTML = "";
+
+            if (input.files && input.files.length > 0) {
+                Array.from(input.files).forEach(file => {
+
+                    if (!file.type.startsWith("image/")) return;
+
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+
+                        const col = document.createElement("div");
+                        col.className = "col-md-3 col-6";
+
+                        col.innerHTML = `
+                            <div class="position-relative">
+                                <img src="${e.target.result}"
+                                     class="img-fluid rounded shadow-sm"
+                                     style="height:150px; object-fit:cover;">
+                            </div>
+                        `;
+
+                        preview.appendChild(col);
+                    };
+
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+    </script>
+
+}
