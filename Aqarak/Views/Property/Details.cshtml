@@ -80,15 +80,88 @@
         </div>
     </div>
 
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-light fw-bold">
-            بيانات المالك
+    <div class="card border-0 shadow rounded-4 overflow-hidden mb-4">
+
+        <div class="card-header bg-primary text-white py-3">
+
+            <h5 class="mb-0">
+                <i class="bi bi-person-circle me-2"></i>
+                بيانات المالك
+            </h5>
+
         </div>
+
         <div class="card-body">
-            <p><strong>الاسم:</strong> @Model.OwnerName</p>
-            <p><strong>رقم الهاتف:</strong> @Model.OwnerPhone</p>
+
+            <div class="d-flex align-items-center mb-4">
+
+                </div>
+
+                <div class="ms-3">
+
+                    <h5 class="mb-1 fw-bold">
+                        @Model.OwnerName
+                    </h5>
+
+                    <span class="text-muted">
+                        مالك العقار
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="border rounded-3 p-3 mb-4 bg-light">
+
+                <div class="d-flex justify-content-between">
+
+                    <span class="fw-semibold">
+                        <i class="bi bi-telephone-fill text-success"></i>
+                        رقم الهاتف
+                    </span>
+
+                    <span>
+                        @Model.OwnerPhone
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="d-grid gap-3">
+
+                <!-- WhatsApp -->
+
+                <a href="https://wa.me/20@(Model.OwnerPhone.StartsWith("0") ? Model.OwnerPhone.Substring(1) : Model.OwnerPhone)"
+                   target="_blank"
+                   class="btn btn-success btn-lg contact-btn">
+
+                    <i class="fab fa-whatsapp me-2"></i>
+
+                    تواصل عبر واتساب
+
+                </a>
+
+                <!-- Chat -->
+
+                <a asp-controller="Chat"
+                   asp-action="Open"
+                   asp-route-propertyId="@Model.Id"
+                   class="btn btn-primary btn-lg contact-btn">
+
+                    <i class="bi bi-chat-dots-fill me-2"></i>
+
+                    بدء المحادثة
+
+                </a>
+
+            </div>
+
         </div>
+
     </div>
+
+
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
 
@@ -135,3 +208,26 @@
         </div>
     </div>
 </div>
+
+
+<style>
+    .contact-btn {
+        border-radius: 14px;
+        padding: 14px;
+        font-weight: 600;
+        transition: .3s;
+    }
+
+        .contact-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,.15);
+        }
+
+    .card {
+        transition: .3s;
+    }
+
+        .card:hover {
+            box-shadow: 0 12px 30px rgba(0,0,0,.12) !important;
+        }
+</style>                             

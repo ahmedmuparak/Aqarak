@@ -1,0 +1,283 @@
+﻿@model Aqarak.ViewModel.ConversationViewModel
+
+@{
+    ViewData["Title"] = "Chat";
+}
+
+<style>
+
+    body {
+        background: #f4f7fb;
+    }
+
+    .chat-container {
+        height: 88vh;
+    }
+
+    .chat-card {
+        height: 100%;
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .chat-header {
+        background: #0d6efd;
+        color: white;
+        padding: 18px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .chat-header h5 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+    .chat-body {
+        background: #eef2f7;
+        height: calc(100% - 140px);
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .message {
+        max-width: 70%;
+        padding: 12px 18px;
+        border-radius: 18px;
+        word-break: break-word;
+    }
+
+    .my-message {
+        background: #0d6efd;
+        color: white;
+        border-bottom-right-radius: 5px;
+    }
+
+    .other-message {
+        background: white;
+        color: #333;
+        border-bottom-left-radius: 5px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+
+    .message-time {
+        display: block;
+        margin-top: 6px;
+        font-size: 11px;
+        opacity: .7;
+    }
+
+    .chat-footer {
+        background: white;
+        padding: 15px;
+    }
+
+    #messageInput {
+        border-radius: 30px;
+        height: 48px;
+        padding-left: 20px;
+    }
+
+    #sendBtn {
+        border-radius: 30px;
+        width: 60px;
+    }
+
+    .chat-body::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .chat-body::-webkit-scrollbar-thumb {
+        background: #b7b7b7;
+        border-radius: 20px;
+    }
+
+</style>
+
+<div class="container py-4 chat-container">
+
+    <div class="card shadow chat-card">
+
+        <div class="chat-header">
+
+            <div class="d-flex align-items-center">
+
+
+                <div class="ms-3">
+
+                    <h5>@Model.ReceiverName  مراسله</h5>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div id="chatBox" class="chat-body">
+
+            @foreach (var msg in Model.Messages)
+            {
+                @if (msg.IsMine)
+                {
+                    <div class="d-flex justify-content-end mb-3">
+
+                        <div class="message my-message">
+
+                            @msg.Content
+
+                            <span class="message-time">
+                                @msg.SentAt.ToString("hh:mm tt")
+                            </span>
+
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex justify-content-start mb-3">
+
+                        <div class="message other-message">
+
+                            @msg.Content
+
+                            <span class="message-time">
+                                @msg.SentAt.ToString("hh:mm tt")
+                            </span>
+
+                        </div>
+
+                    </div>
+                }
+            }
+
+        </div>
+
+        <div class="chat-footer">
+
+            <div class="input-group">
+
+                <input id="messageInput"
+                       class="form-control"
+                       placeholder="اكتب رسالتك..." />
+
+                <button id="sendBtn"
+                        class="btn btn-primary">
+
+                    <i class="fa-solid fa-paper-plane"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<input type="hidden"
+       id="conversationId"
+       value="@Model.ConversationId" />
+
+@section Scripts {
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+    <script>
+
+        const conversationId =
+        document.getElementById("conversationId").value;
+
+        const currentUserId = "@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value";
+
+        const connection =
+        new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+        connection.start()
+        .then(function () {
+
+            connection.invoke("JoinConversation", Number(conversationId));
+
+        })
+        .catch(err => console.error(err));
+
+        connection.on("ReceiveMessage", function (message) {
+
+            const isMine = message.senderId === currentUserId;
+
+            const html = `
+                <div class="d-flex ${isMine ? "justify-content-end" : "justify-content-start"} mb-3">
+
+                    <div class="message ${isMine ? "my-message" : "other-message"}">
+
+                        ${message.content}
+
+                        <span class="message-time">
+                            ${message.time}
+                        </span>
+
+                    </div>
+
+                </div>
+            `;
+
+            const chatBox = document.getElementById("chatBox");
+
+            chatBox.insertAdjacentHTML("beforeend", html);
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+
+        document.getElementById("sendBtn")
+        .addEventListener("click", function () {
+
+            const content =
+            document.getElementById("messageInput").value.trim();
+
+            if(content==="")
+                return;
+
+            fetch("/Chat/Send",{
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+
+                    conversationId:conversationId,
+
+                    content:content
+
+                })
+
+            });
+
+            document.getElementById("messageInput").value="";
+
+        });
+
+        document.getElementById("messageInput")
+        .addEventListener("keypress",function(e){
+
+            if(e.key==="Enter")
+                document.getElementById("sendBtn").click();
+
+        });
+
+        const chatBox =
+        document.getElementById("chatBox");
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+    </script>
+
+}

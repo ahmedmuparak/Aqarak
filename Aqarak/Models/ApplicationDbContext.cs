@@ -13,7 +13,8 @@ namespace Aqarak.Models
         public DbSet<Favorite> FavoriteLists { get; set; }
         public DbSet<Governorate> Governorates { get; set; }
         public DbSet<Category> Categories { get; set; }
-
+        public DbSet<Conversation> Conversations { get; set; }
+        public DbSet<Message> Messages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -31,13 +32,38 @@ namespace Aqarak.Models
                 .HasForeignKey(f => f.UserId)
                 .OnDelete(DeleteBehavior.NoAction);
 
+            modelBuilder.Entity<Conversation>()
+                .HasOne(c => c.Customer)
+                .WithMany()
+                .HasForeignKey(c => c.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Conversation>()
+                .HasOne(c => c.Owner)
+                .WithMany()
+                .HasForeignKey(c => c.OwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Message>()
+                .HasOne(m => m.Sender)
+                .WithMany()
+                .HasForeignKey(m => m.SenderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Conversation>()
+                .HasIndex(c => new
+                {
+                    c.PropertyId,
+                    c.CustomerId,
+                    c.OwnerId
+                })
+    .IsUnique();
 
             modelBuilder.Entity<Category>().HasData(new Category[]
             {
                 new Category { Id = 1, Name = "محل" },
                 new Category { Id = 2, Name = "شقه سكنيه" },
                 new Category { Id = 3, Name = "منزل كامل" },
-
             });
 
             modelBuilder.Entity<Governorate>().HasData(new Governorate[]
